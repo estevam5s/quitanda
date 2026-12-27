@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "./painel.css";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --color-preto: #0a0a0a; --color-grafite: #2f3033; --color-folha: #2fdc5a; --color-lima: #e6f04a; --color-cinza: #5b5d62; --color-linha: #c9cacd;
+  --color-background: #f6f6f4; --color-foreground: #17181a; --color-card: #fff; --color-card-foreground: #17181a; --color-popover: #fff; --color-popover-foreground: #17181a;
+  --color-muted: #ededea; --color-muted-foreground: #62646b; --color-border: #e0e0dc; --color-ring: #137a30;
+  --font-texto: "Space Grotesk Variable", "Space Grotesk", sans-serif; --font-mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+}
+:root { --ac-cheio: #2fdc5a; --ac-claro: #137a30; }
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 100px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { background: #fff; }
+  a, button, summary { touch-action: manipulation; }
+}
+@layer components {
+.site { --brilho: linear-gradient(90deg, #2fdc5a, #a6e84f 55%, #e6f04a); font-family: var(--font-texto); font-size: 17px; line-height: 1.6; color: var(--color-preto); background: #fff; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+.site h1, .site h2, .site h3 { font-weight: 300; line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; text-transform: uppercase; overflow-wrap: break-word; }
+.site h1 { font-size: clamp(34px, 5.2vw, 76px); } .site h2 { font-size: clamp(30px, 4.2vw, 60px); } .site h3 { font-size: clamp(20px, 1.9vw, 27px); font-weight: 600; line-height: 1.16; }
+.site :focus-visible { outline: 3px solid #137a30; outline-offset: 3px; } .site .escuro :focus-visible { outline-color: #2fdc5a; }
+.site .grid > *, .site .flex > * { min-width: 0; }
+.caixa { width: 100%; max-width: 1380px; margin-inline: auto; padding-inline: clamp(18px, 3.6vw, 54px); }
+/* mancha de luz atrás das primeiras letras */
+.luz { position: relative; isolation: isolate; } .luz::before { content: ""; position: absolute; z-index: -1; left: 3%; top: 50%; width: min(300px, 58%); aspect-ratio: 1.75; translate: 0 -50%; background: var(--brilho); filter: blur(34px); opacity: .85; border-radius: 50%; pointer-events: none; }
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 8px 26px; border-radius: 99px; background: var(--color-preto); color: #fff; font-weight: 600; font-size: 16px; line-height: 1.2; text-align: center; transition: background-color .2s, color .2s; } .bt:hover { background: var(--color-folha); color: #08130a; }
+.bt-luz { background: var(--brilho); color: #08130a; } .bt-luz:hover { background: #fff; color: #0a0a0a; box-shadow: inset 0 0 0 1.5px #0a0a0a; }
+.bt-oco { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; } .bt-oco:hover { background: var(--color-preto); color: #fff; } .escuro .bt-oco:hover { background: #fff; color: #0a0a0a; }
+.gigante { font-size: clamp(66px, 18.4vw, 292px); font-weight: 300; line-height: .8; letter-spacing: -.055em; text-transform: uppercase; filter: blur(clamp(2px, .5vw, 8px)); color: #fff; user-select: none; white-space: nowrap; }
+.boia { animation: boia 9s ease-in-out infinite; } @keyframes boia { 50% { transform: translateY(-14px) rotate(4deg); } }
+.letreiro { display: flex; width: max-content; animation: anda 60s linear infinite; } .letreiro-volta { animation-direction: reverse; } .marcha:hover .letreiro, .marcha:focus-within .letreiro { animation-play-state: paused; } @keyframes anda { to { transform: translateX(-50%); } }
+.cartao .olho { transform: scale(.4); opacity: 0; transition: transform .35s cubic-bezier(.2,.9,.3,1.3), opacity .2s; } .cartao:hover .olho, .cartao:focus-within .olho { transform: none; opacity: 1; } .cartao .foto { transition: box-shadow .2s; } .cartao:hover .foto { box-shadow: 0 0 0 3px var(--color-folha); } .cartao .sobe { transition: transform .5s cubic-bezier(.2,.8,.2,1); } .cartao:hover .sobe { transform: translateY(-10px); }
+@media (hover: none) { .cartao .olho { display: none; } }
+.surge { animation: surge linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; } @keyframes surge { from { opacity: .001; transform: translateY(30px); } to { opacity: 1; transform: none; } } @supports not (animation-timeline: view()) { .surge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .letreiro, .surge, .boia { animation: none; } .cartao * { transition: none !important; } }
+.campo { width: 100%; min-height: 52px; border: 1.5px solid #8b8d92; background: #fff; padding: 11px 16px; font: inherit; color: #0a0a0a; border-radius: 0; } .campo:focus { outline: 3px solid var(--color-folha); outline-offset: 0; border-color: #0a0a0a; } .campo::placeholder { color: #6b6d72; }
+.site select.campo { appearance: auto; }
+.dobra { border-top: 1.5px solid var(--color-preto); } .dobra:last-child { border-bottom: 1.5px solid var(--color-preto); } .dobra summary { display: flex; justify-content: space-between; gap: 20px; padding: 17px 0; cursor: pointer; list-style: none; font-weight: 600; font-size: 18px; line-height: 1.3; } .dobra summary::-webkit-details-marker { display: none; } .dobra summary::after { content: ""; flex: none; margin-top: 10px; width: 16px; height: 2px; background: currentColor; box-shadow: 0 0 0 0 currentColor; transition: rotate .2s; } .dobra[open] summary::after { rotate: 90deg; } .dobra > div { padding: 0 34px 22px 0; color: #3c3e42; max-width: 68ch; }
+.md { overflow-wrap: anywhere; color: #2b2d30; } .site .md h2 { color: #0a0a0a; font-size: 24px; font-weight: 600; text-transform: none; margin: 38px 0 12px; } .md section:first-child h2 { margin-top: 0; } .md p, .md ul { margin: 0 0 15px; } .md ul { list-style: square; padding-left: 21px; } .md li { margin: 6px 0; } .md a { text-decoration: underline; text-decoration-color: #2fdc5a; text-decoration-thickness: 2px; text-underline-offset: 4px; } .md code { font-family: var(--font-mono); font-size: .87em; background: #eeefee; padding: 2px 6px; }
+}
+.pular { position: fixed; left: 12px; top: -90px; z-index: 9999; background: var(--ac-cheio); color: #08130a; padding: 14px 20px; font: 600 14px system-ui; } .pular:focus { top: 12px; }

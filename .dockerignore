@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.env*
+seed*.json
+._*
+.DS_Store
+run.log

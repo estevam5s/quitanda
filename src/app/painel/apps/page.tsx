@@ -1,0 +1,14 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
+import { ago, bytes, num } from "@/lib/format";
+import { meus } from "@/lib/loja";
+import { SITUACAO } from "@/lib/marca";
+import { Badge, PageTitle, Pane, Vazio } from "@/components/painel/ui";
+import { IconeApp } from "@/components/painel/icone";
+export const metadata = { title: "Aplicativos" };
+export default async function Apps({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
+  const a = await requireAdmin(), { s } = await searchParams, todos = await meus(a), l = s && SITUACAO[s] ? todos.filter((x) => x.situacao === s) : todos, dono = a.role === "admin";
+  return <><PageTitle title="Aplicativos" sub={dono ? "Todos os aplicativos da loja, os seus e os de quem publica." : "O que você publica na loja."}><Link href="/painel/enviar" className="cb-btn cb-btn-ac">Enviar APK</Link></PageTitle>
+    <nav aria-label="Situação" className="cb-scroll mb-3 flex gap-1.5 overflow-x-auto pb-1">{[["", "Todos"], ...["no_ar", "revisao", "rascunho", "recusado", "retirado"].map((k) => [k, SITUACAO[k][0]])].map(([k, n]) => <Link key={k} href={k ? `?s=${k}` : "?"} aria-current={(s ?? "") === k ? "page" : undefined} className={`cb-btn cb-btn-sm ${(s ?? "") === k ? "cb-btn-ink" : ""}`}>{n} <span className="font-mono text-[11px]">{k ? todos.filter((x) => x.situacao === k).length : todos.length}</span></Link>)}</nav>
+    {l.length ? <Pane><div className="cb-scroll overflow-x-auto"><table className="cb-table min-w-[820px]"><thead><tr><th>Aplicativo</th><th>Situação</th><th>Versão</th><th>Tamanho</th><th className="text-right">Vistas</th><th className="text-right">Downloads</th><th className="text-right">Nota</th><th className="text-right">Mexido</th></tr></thead><tbody>{l.map((x) => <tr key={x.id}><td><Link href={`/painel/apps/${x.id}`} className="flex items-center gap-3"><IconeApp a={x} /><span><b className="block font-semibold hover:underline">{x.nome}</b><span className="font-mono text-[11.5px] text-muted-foreground">{x.pacote}</span>{dono && x.autor_id !== a.id && <span className="block text-[12px] text-muted-foreground">de {x.autor}</span>}</span></Link></td><td><Badge k={SITUACAO[x.situacao][1]}>{SITUACAO[x.situacao][0]}</Badge>{x.visibilidade === "link" && <span className="mt-1 block text-[12px] text-muted-foreground">só por link</span>}</td><td className="font-mono">{x.versao ?? "nenhuma"}</td><td>{x.tamanho ? bytes(x.tamanho) : ""}</td><td className="cb-num text-right">{num(x.vistas)}</td><td className="cb-num text-right">{num(x.baixas)}</td><td className="cb-num text-right">{x.nota ? x.nota.toFixed(1).replace(".", ",") : ""}</td><td className="whitespace-nowrap text-right text-muted-foreground">{ago(x.atualizado_em)}</td></tr>)}</tbody></table></div></Pane> : <Vazio>Nada aqui.</Vazio>}</>;
+}

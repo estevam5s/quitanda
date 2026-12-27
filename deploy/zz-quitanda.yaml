@@ -1,0 +1,29 @@
+# 26/12/2026: Quitanda, loja de aplicativos Android (contêiner quitanda, /opt/quitanda). Subdomínio próprio: criar o DNS, acrescentar o endereço na regra e trocar APP_URL.
+http:
+  middlewares:
+    quitanda-ratelimit: { rateLimit: { average: 40, period: 1s, burst: 120 } }
+  routers:
+    https-quitanda:
+      rule: "Host(`quitanda.77-216-203-35.sslip.io`)"
+      service: quitanda
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, quitanda-ratelimit]
+      tls: { certResolver: letsencrypt }
+    # pacotes grandes: sem compressão nem espera em memória
+    https-quitanda-arquivos:
+      rule: "Host(`quitanda.77-216-203-35.sslip.io`) && (PathPrefix(`/baixar/`) || PathPrefix(`/api/enviar`))"
+      service: quitanda
+      entryPoints: [https]
+      priority: 200
+      middlewares: [quitanda-ratelimit]
+      tls: { certResolver: letsencrypt }
+    http-quitanda:
+      rule: "Host(`quitanda.77-216-203-35.sslip.io`)"
+      service: quitanda
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    quitanda:
+      loadBalancer: { passHostHeader: true, servers: [{ url: "http://quitanda:3000/" }] }

@@ -1,0 +1,13 @@
+import { requireAdmin } from "@/lib/auth";
+import { q } from "@/lib/db";
+import { ago, date } from "@/lib/format";
+import { URL_SITE } from "@/lib/marca";
+import { Campo, Certeza, Enviar, Form, PageTitle, Pane, Vazio } from "@/components/painel/ui";
+import { criarChave, revogarChave } from "../acoes";
+export const metadata = { title: "Envio automático" };
+const Cod = ({ children }: { children: string }) => <pre className="cb-scroll overflow-x-auto rounded-[16px] bg-muted p-4 font-mono text-[12px] leading-relaxed"><code>{children}</code></pre>;
+export default async function Chaves() {
+  const a = await requireAdmin(), l = await q<{ id: number; nome: string; fim: string; criada_em: string; usada_em: string | null }>("select id,nome,fim,criada_em,usada_em from chaves where admin_id=$1 and revogada_em is null order by id desc", [a.id]);
+  return <><PageTitle title="Envio automático" sub="Uma chave deixa o seu computador ou o GitHub mandar a versão nova sem abrir o painel." /><div className="grid items-start gap-3 lg:grid-cols-2"><Pane title="Chaves"><Form action={criarChave} limpar className="mb-5 grid gap-3"><Campo rotulo="Nome da chave" dica="Até 5 ativas. A chave só envia pacotes: não lê nem apaga nada."><input name="nome" required maxLength={40} placeholder="GitHub do aplicativo" className="cb-input" /></Campo><Enviar className="cb-btn cb-btn-ink w-fit">Criar chave</Enviar></Form>{l.length ? <ul>{l.map((k) => <li key={k.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3"><span><b className="font-semibold">{k.nome}</b> <span className="font-mono text-[12px] text-muted-foreground">termina em {k.fim}</span><span className="block text-[12.5px] text-muted-foreground">criada em {date(k.criada_em)}, {k.usada_em ? `usada ${ago(k.usada_em)}` : "nunca usada"}</span></span><Certeza action={revogarChave} campos={{ id: String(k.id) }} pergunta="Revogar?">Revogar</Certeza></li>)}</ul> : <Vazio>Nenhuma chave ativa.</Vazio>}</Pane>
+    <Pane title="Como usar"><div className="grid gap-4 text-[13.5px]"><p>No terminal, com a chave guardada na variável <code>QUITANDA</code>:</p><Cod>{`curl -T app-release.apk \\\n  -H "Authorization: Bearer $QUITANDA" \\\n  "${URL_SITE}/api/enviar?novidades=Corrige+o+login"`}</Cod><p>No GitHub Actions, depois do passo que gera o APK:</p><Cod>{`- name: Publicar na Quitanda\n  run: |\n    curl --fail-with-body -T app/build/outputs/apk/release/app-release.apk \\\n      -H "Authorization: Bearer \${{ secrets.QUITANDA }}" \\\n      "${URL_SITE}/api/enviar"`}</Cod><p>Para o seu aplicativo saber se saiu versão nova, compare o <code>codigo</code> com o que está instalado:</p><Cod>{`GET ${URL_SITE}/api/apps/com.exemplo.app`}</Cod></div></Pane></div></>;
+}
