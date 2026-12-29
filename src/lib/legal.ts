@@ -2,7 +2,7 @@
  *  Só descreve o que o sistema faz hoje: mudou o sistema, mude aqui. Revise com um advogado antes de vender o serviço. */
 export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; secoes: Secao[] };
-export const LEGAL_DATA = "26 de dezembro de 2026";
+export const LEGAL_DATA = "29 de dezembro de 2026";
 export const LEGAL_ISO = "2026-12-26";
 export const LEGAL: DocLegal[] = [
  {
@@ -104,7 +104,8 @@ export const LEGAL: DocLegal[] = [
    {
     "h": "4. Quem escreve para a loja",
     "p": [
-     "Formulário de contato: nome, e-mail, assunto e mensagem. Denúncia: motivo, texto e e-mail, se você deixar. A pessoa denunciada não recebe o seu e-mail."
+     "Formulário de contato: nome, e-mail, assunto e mensagem. Denúncia: motivo, texto e e-mail, se você deixar. A pessoa denunciada não recebe o seu e-mail.",
+     "Conversa do chat: o que você escrever, os arquivos que mandar e o e-mail, se você deixar. Serve para responder e retomar o assunto, e fica no servidor de atendimento do responsável (Chatwoot, na Contabo). Não mande senha nem documento."
     ]
    },
    {
@@ -156,7 +157,8 @@ export const LEGAL: DocLegal[] = [
    {
     "h": "1. Visitando a loja",
     "p": [
-     "As páginas públicas não gravam cookie, e não há medidor de outra empresa. Por isso não há aviso pedindo permissão."
+     "As páginas públicas não gravam cookie, e não há medidor de outra empresa. Por isso não há aviso pedindo permissão.",
+     "Se você mandar mensagem no chat, o navegador guarda o código da conversa, para você continuar de onde parou. Sem mensagem, nada é guardado pelo chat."
     ]
    },
    {
@@ -333,6 +335,7 @@ export const LEGAL: DocLegal[] = [
    {
     "h": "1. Prazos",
     "l": [
+     "Mensagens do chat: até serem apagadas pelo responsável ou a pedido.",
      "Conta, aplicativos e avaliações: enquanto a conta existir.",
      "Arquivos APK: a versão no ar e as duas anteriores. O registro das outras versões fica, sem o arquivo.",
      "Mensagens de contato: 12 meses.",

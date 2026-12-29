@@ -24,7 +24,7 @@ const config: NextConfig = {
   images: { unoptimized: true },
   async headers() {
     const base = [
-      { key: "Content-Security-Policy", value: csp() },
+      { key: "Content-Security-Policy", value: csp(" https://sistemas.estevamsouza.com.br") },   // o chat de atendimento, só fora do painel
       { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
