@@ -6,6 +6,7 @@ import "@fontsource-variable/geist-mono";
 import "./globals.css";
 import { Progresso } from "@/components/ui/progresso";
 import { URL_SITE } from "@/lib/marca";
+import Abertura from "@/components/abertura";
 const D = "Loja de aplicativos Android independente. Baixe o APK direto de quem fez, com assinatura, permissões e código de conferência à vista. Quem desenvolve publica de graça.";
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITE), title: { default: "Quitanda: aplicativos Android direto de quem fez", template: "%s | Quitanda" }, description: D, applicationName: "Quitanda",
@@ -14,5 +15,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0A0A0A", width: "device-width", initialScale: 1 };
 export default function Raiz({ children }: { children: React.ReactNode }) {
-  return <html lang="pt-BR"><body><a className="pular" href="#conteudo">Pular para o conteúdo</a><Suspense><Progresso /></Suspense>{children}</body></html>;
+  return <html lang="pt-BR"><body><Abertura /><a className="pular" href="#conteudo">Pular para o conteúdo</a><Suspense><Progresso /></Suspense>{children}</body></html>;
 }
