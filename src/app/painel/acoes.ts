@@ -82,7 +82,6 @@ export async function cuidarPessoa(_: Resposta, fd: FormData): Promise<Resposta>
   });
 }
 export async function mensagem(fd: FormData) { const a = await requireDono(), n = id(fd), o = t(fd, "o"); if (o === "apagar") { await q("delete from mensagens where id=$1", [n]); await audit(a.id, "apagar_mensagem", String(n)); } else await q("update mensagens set lida=$2 where id=$1", [n, o === "lida"]); revalidatePath("/painel", "layout"); }
-export async function salvarLoja(_: Resposta, fd: FormData): Promise<Resposta> { const a = await requireDono(); return tenta(async () => { await q("insert into ajustes values ('loja',$1,now()) on conflict (chave) do update set valor=excluded.valor, em=now()", [JSON.stringify({ cadastro: fd.get("cadastro") === "on" })]); await audit(a.id, "ajustar_loja"); return { ok: "Salvo." }; }); }
 
 /* ---------- avaliações ---------- */
 export async function responder(_: Resposta, fd: FormData): Promise<Resposta> {

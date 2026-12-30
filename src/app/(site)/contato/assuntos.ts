@@ -1,1 +1,1 @@
-export const ASSUNTOS = [["duvida", "Dúvida sobre a loja"], ["revisao", "Revisão ou retirada de aplicativo"], ["seguranca", "Falha de segurança"], ["dados", "Meus dados (LGPD)"], ["acesso", "Perdi a senha"], ["outro", "Outro"]] as const;
+export const ASSUNTOS = [["publicar", "Quero publicar um aplicativo"], ["duvida", "Dúvida sobre a loja"], ["revisao", "Revisão ou retirada de aplicativo"], ["seguranca", "Falha de segurança"], ["dados", "Meus dados (LGPD)"], ["acesso", "Perdi a senha"], ["outro", "Outro"]] as const;

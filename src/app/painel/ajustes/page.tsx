@@ -1,14 +1,12 @@
 import { requireAdmin } from "@/lib/auth";
 import { one } from "@/lib/db";
-import { cadastroAberto } from "@/lib/ajustes";
 import { URL_SITE } from "@/lib/marca";
-import { Campo, Chave, Enviar, Form, PageTitle, Pane } from "@/components/painel/ui";
-import { excluirConta, salvarLoja, salvarPerfil, trocarSenha } from "../acoes";
+import { Campo, Enviar, Form, PageTitle, Pane } from "@/components/painel/ui";
+import { excluirConta, salvarPerfil, trocarSenha } from "../acoes";
 export const metadata = { title: "Ajustes" };
 export default async function Ajustes() {
-  const a = await requireAdmin(), dono = a.role === "admin", [p, ab] = await Promise.all([one<{ name: string; apelido: string | null; site: string | null; bio: string }>("select name,apelido,site,bio from admins where id=$1", [a.id]), cadastroAberto()]);
+  const a = await requireAdmin(), dono = a.role === "admin", p = await one<{ name: string; apelido: string | null; site: string | null; bio: string }>("select name,apelido,site,bio from admins where id=$1", [a.id]);
   return <><PageTitle title="Ajustes" /><div className="grid items-start gap-3 lg:grid-cols-2"><Pane title="Perfil na loja"><Form action={salvarPerfil}><Campo rotulo="Nome"><input name="nome" required defaultValue={p!.name} maxLength={60} className="cb-input" /></Campo><Campo rotulo="Endereço" dica={`${URL_SITE}/de/${p!.apelido ?? "seu-nome"}`}><input name="apelido" required defaultValue={p!.apelido ?? ""} maxLength={30} className="cb-input" /></Campo><Campo rotulo="Site"><input name="site" type="url" defaultValue={p!.site ?? ""} placeholder="https://" className="cb-input" /></Campo><Campo rotulo="Sobre você"><textarea name="bio" rows={3} maxLength={400} defaultValue={p!.bio} className="cb-input" /></Campo><Enviar>Salvar</Enviar></Form></Pane>
     <div className="grid gap-3"><Pane title="Trocar a senha"><Form action={trocarSenha} limpar><Campo rotulo="Senha atual"><input name="atual" type="password" required autoComplete="current-password" className="cb-input" /></Campo><Campo rotulo="Senha nova" dica="12 letras ou mais, com número."><input name="nova" type="password" required minLength={12} autoComplete="new-password" className="cb-input" /></Campo><Campo rotulo="Repita a senha nova"><input name="repete" type="password" required minLength={12} autoComplete="new-password" className="cb-input" /></Campo><Enviar>Trocar</Enviar></Form></Pane>
-    {dono && <Pane title="Loja"><Form action={salvarLoja}><Chave nome="cadastro" rotulo="Aceitar contas novas" dica="Desligado, quem já tem conta continua publicando." ligado={ab} /><Enviar>Salvar</Enviar></Form></Pane>}
     <Pane title="Seus dados"><p className="text-[13.5px] text-muted-foreground">Uma cópia de tudo o que a loja guarda sobre a sua conta, em JSON.</p><a href="/api/meus-dados" className="cb-btn mt-3">Baixar os meus dados</a>{!dono && <details className="mt-5 border-t border-border pt-4 text-[13.5px]"><summary className="cursor-pointer font-semibold text-[var(--cb-down)]">Apagar a conta</summary><p className="mt-2 text-muted-foreground">Apaga a conta, os aplicativos, os arquivos e as avaliações. Não tem volta.</p><Form action={excluirConta} className="mt-3 grid gap-3"><Campo rotulo="Sua senha"><input name="senha" type="password" required autoComplete="current-password" className="cb-input" /></Campo><Enviar className="cb-btn cb-btn-red w-fit">Apagar tudo</Enviar></Form></details>}</Pane></div></div></>;
 }

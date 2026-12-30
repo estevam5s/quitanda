@@ -2,7 +2,7 @@
 
 # Quitanda
 
-Loja de aplicativos Android em que qualquer pessoa pode publicar. O arquivo é lido e conferido antes de entrar, uma pessoa revisa, e quem baixa vê as permissões, a assinatura e o que mudou em cada versão.
+Loja de aplicativos Android. Não há cadastro aberto: quem quer publicar pede a conta pela página de contato. O arquivo é lido e conferido antes de entrar, uma pessoa revisa, e quem baixa vê as permissões, a assinatura e o que mudou em cada versão.
 
 **No ar:** https://quitanda.77-216-203-35.sslip.io
 
