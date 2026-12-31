@@ -65,8 +65,9 @@ export async function julgar(_: Resposta, fd: FormData): Promise<Resposta> {
   const a = await requireDono();
   return tenta(async () => {
     const { v, x } = await minhaVersao(a, id(fd)), motivo = t(fd, "motivo", 1000); if (v.situacao !== "revisao") throw new ErroLoja("Esta versão já foi respondida.");
+    if (fd.get("o") === "aprovar" && v.agendada_em && +new Date(v.agendada_em) > Date.now()) { await q("update versoes set aprovada=true where id=$1", [v.id]); await audit(a.id, "aprovar_com_data", `${x.pacote} ${v.versao}`); return { ok: `Aprovado. ${x.nome} ${v.versao} sai na data marcada.` }; }
     if (fd.get("o") === "aprovar") { await porNoAr(v.id); await audit(a.id, "aprovar", `${x.pacote} ${v.versao}`); return { ok: `${x.nome} ${v.versao} está no ar.` }; }
-    if (motivo.length < 10) throw new ErroLoja("Escreva o motivo, para a pessoa saber o que corrigir."); await q("update versoes set situacao='recusada' where id=$1", [v.id]);
+    if (motivo.length < 10) throw new ErroLoja("Escreva o motivo, para a pessoa saber o que corrigir."); await q("update versoes set situacao='recusada', agendada_em=null, aprovada=false where id=$1", [v.id]);
     await q("update apps set motivo=$2, situacao=case when situacao='no_ar' then situacao else 'recusado' end where id=$1", [x.id, motivo]); await audit(a.id, "recusar", `${x.pacote} ${v.versao}`); return { ok: "Recusado. O motivo aparece para quem enviou." };
   });
 }

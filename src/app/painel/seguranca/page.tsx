@@ -14,7 +14,7 @@ export default async function Seguranca() {
   const [sessions, attempts, log] = await Promise.all([
     q<{ id: number; ip: string | null; user_agent: string | null; created_at: string; last_seen_at: string; expires_at: string }>(
       "select id, ip, user_agent, created_at, last_seen_at, expires_at from sessions where admin_id=$1 and revoked_at is null and expires_at > now() order by last_seen_at desc", [a.id]),
-    q<{ email: string; ip: string; ok: boolean; at: string }>("select email, ip, ok, at from login_attempts order by id desc limit 15"),
+    q<{ email: string; ip: string; ok: boolean; at: string }>("select email, ip, ok, at from login_attempts where $1 or email=$2 order by id desc limit 15", [a.role === "admin", a.email]),
     q<{ action: string; target: string | null; ip: string | null; at: string; who: string | null; detail: Record<string, unknown> }>(
       "select l.action, l.target, l.ip, l.at, a.name who, l.detail from audit_log l left join admins a on a.id=l.admin_id where $1 or l.admin_id=$2 order by l.id desc limit 60", [a.role === "admin", a.id]),
   ]);

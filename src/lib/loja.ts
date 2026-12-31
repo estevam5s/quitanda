@@ -18,7 +18,7 @@ export type App = {
   certificado: string; situacao: string; visibilidade: string; destaque: boolean; registrado: boolean; capa: number | null; motivo: string; criado_em: string; atualizado_em: string; publicado_em: string | null;
   autor: string; apelido: string; confiavel: boolean; versao: string | null; codigo: number | null; versao_id: number | null; tamanho: string | null; min_sdk: number | null; publicada_em: string | null; permissoes: string[] | null; baixas: number; vistas: number; nota: number | null; notas: number;
 };
-export type Versao = { id: number; app_id: number; codigo: number; versao: string; novidades: string; tamanho: string; sha256: string; min_sdk: number; alvo_sdk: number; permissoes: string[]; abis: string[]; esquema: string; assinante: string; avisos: string[]; origem: string; situacao: string; arquivo: boolean; em: string; publicada_em: string | null };
+export type Versao = { id: number; app_id: number; codigo: number; versao: string; novidades: string; tamanho: string; sha256: string; min_sdk: number; alvo_sdk: number; permissoes: string[]; abis: string[]; esquema: string; assinante: string; avisos: string[]; origem: string; situacao: string; arquivo: boolean; em: string; publicada_em: string | null; agendada_em: string | null; aprovada: boolean };
 const BASE = `select a.*, u.name autor, u.apelido, u.confiavel, v.versao, v.codigo, v.id versao_id, v.tamanho, v.min_sdk, v.publicada_em, v.permissoes,
   coalesce(c.baixas,0)::int baixas, coalesce(c.vistas,0)::int vistas, n.nota, coalesce(n.notas,0)::int notas, (select min(id) from telas t where t.app_id=a.id) capa
   from apps a join admins u on u.id=a.autor_id
@@ -97,7 +97,7 @@ async function registrar(a: Admin, tmp: string, x: Apk, novidades: string, orige
 export async function porNoAr(versao: number) {
   const v = await one<{ app_id: number }>("select app_id from versoes where id=$1 and arquivo", [versao]); if (!v) throw new ErroLoja("O arquivo desta versão não está mais guardado.");
   await q("update versoes set situacao='antiga' where app_id=$1 and situacao='no_ar' and id<>$2", [v.app_id, versao]);
-  await q("update versoes set situacao='no_ar', publicada_em=coalesce(publicada_em,now()) where id=$1", [versao]);
+  await q("update versoes set situacao='no_ar', publicada_em=coalesce(publicada_em,now()), agendada_em=null, aprovada=false where id=$1", [versao]);
   await q("update apps set situacao='no_ar', motivo='', publicado_em=coalesce(publicado_em,now()), atualizado_em=now() where id=$1", [v.app_id]);
   const velhas = await q<{ id: number }>("update versoes set arquivo=false where id in (select id from versoes where app_id=$1 and arquivo and situacao in ('antiga','recusada') order by id desc offset $2) returning id", [v.app_id, GUARDA - 1]);
   await Promise.all(velhas.map((x) => rm(arqApk(x.id), { force: true })));

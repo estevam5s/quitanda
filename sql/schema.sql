@@ -41,3 +41,8 @@ alter table apps add column if not exists registrado boolean not null default fa
 create table if not exists contagens (dia date not null, app_id int not null, tipo text not null, n int not null default 0, primary key (dia, app_id, tipo));
 create table if not exists mensagens (id serial primary key, nome text not null, email text not null, assunto text not null, texto text not null, lida boolean not null default false, em timestamptz not null default now());
 create table if not exists ajustes (chave text primary key, valor jsonb not null, em timestamptz not null default now());
+-- 31/12/2026: publicação com data marcada e coleções montadas pela loja
+alter table versoes add column if not exists agendada_em timestamptz;
+alter table versoes add column if not exists aprovada boolean not null default false;
+create table if not exists colecoes (id serial primary key, slug text not null unique, nome text not null, texto text not null default '', ordem int not null default 100, publicada boolean not null default false, em timestamptz not null default now());
+create table if not exists colecao_apps (colecao_id int not null references colecoes(id) on delete cascade, app_id int not null references apps(id) on delete cascade, ordem int not null default 0, primary key (colecao_id, app_id));
